@@ -1,136 +1,917 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Erin Enterprises | Online Store</title>
 <script src="https://js.paystack.co/v2/inline.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#20213a;--purple:#5941a9;--dark:#39276f;--cream:#fffaf3;--green:#16865b;--red:#bd3045;--muted:#6c6c7c}
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:var(--cream);color:var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--cream);color:var(--ink)}
 header{background:linear-gradient(110deg,var(--dark),var(--purple));color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-size:23px;font-weight:bold}.header-actions{display:flex;gap:8px}.cart-btn,.admin-link{background:white;color:var(--dark);border:0;padding:10px 14px;border-radius:9px;font-weight:bold}
-.hero{background:linear-gradient(135deg,#39276f,#7455bb,#c47aa7);color:white;text-align:center;padding:50px 20px}.hero h1{font-size:36px;margin-bottom:12px}.hero p{margin:7px}
-.container{max-width:1200px;margin:auto;padding:25px 15px}.search-box{max-width:600px;margin:10px auto 20px}.search-box input{width:100%;padding:14px;border:1px solid #ded8ee;border-radius:12px;font-size:16px}
-.categories{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:25px}.category-btn{border:1px solid #e1d9f1;background:white;padding:9px 14px;border-radius:20px;font-weight:bold;color:var(--dark)}
-.category-btn.active{background:var(--purple);color:white}.section-title{text-align:center;margin-bottom:20px;color:var(--dark)}.status-message,.no-results{text-align:center;padding:15px;color:var(--muted)}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}.product{background:white;border:1px solid #eee;border-radius:15px;overflow:hidden;box-shadow:0 4px 16px #301f5b15}
-.product img,.no-image{width:100%;height:210px;object-fit:cover;background:#f1edf7}.no-image{display:flex;align-items:center;justify-content:center;color:#777}
-.product-info{padding:14px}.product h3{font-size:17px;margin-bottom:7px}.category-label{display:inline-block;font-size:12px;background:#f1eafa;color:var(--dark);padding:4px 8px;border-radius:10px;margin-bottom:9px}
-.price{font-size:19px;font-weight:bold;color:var(--dark);margin-bottom:8px}.stock-status{font-size:13px;font-weight:bold;color:var(--green);margin-bottom:10px}.low{color:#ad6900}.out{color:var(--red)}.unset{color:var(--muted)}
-.product-options{margin-bottom:10px}.option-group{margin-bottom:8px}.option-group label{display:block;font-size:13px;font-weight:bold}.option-group select,.option-group input{width:100%;padding:9px;border:1px solid #ddd;border-radius:7px}
-.product-buttons{display:flex;gap:8px}.add-btn,.buy-btn{flex:1;padding:11px 5px;border:0;border-radius:8px;color:white;font-weight:bold}.add-btn{background:var(--dark)}.buy-btn{background:#168b60}button{cursor:pointer}.product-buttons button:disabled{background:#aaa}
-.cart-panel{position:fixed;right:-430px;top:0;width:410px;max-width:100%;height:100%;background:white;z-index:20;box-shadow:-4px 0 18px #0003;transition:.3s;padding:20px;overflow:auto}.cart-panel.open{right:0}
-.cart-header{display:flex;justify-content:space-between;margin-bottom:20px;color:var(--dark)}.close-cart{padding:8px 12px;border:0}.cart-item{border-bottom:1px solid #eee;padding:14px 0}.cart-controls{display:flex;align-items:center;gap:8px;margin-top:8px}.cart-controls button{padding:5px 10px;background:var(--dark);color:white;border:0;border-radius:5px}.remove-btn{background:var(--red)!important}.selected-options{background:#f7f3fb;padding:8px;margin-top:8px}
-.cart-total{font-size:21px;font-weight:bold;margin:20px 0;color:var(--dark)}.customer-form{margin-top:20px;border-top:1px solid #eee;padding-top:18px}.customer-form h3{margin-bottom:12px;color:var(--dark)}
-.customer-form input,.customer-form textarea{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px;font:15px Arial}.customer-form textarea{min-height:80px}
-.paystack-btn,.whatsapp-btn{width:100%;padding:14px;border:0;border-radius:8px;color:white;font-weight:bold;font-size:16px;margin-bottom:10px}.paystack-btn{background:#087d4b}.whatsapp-btn{background:#20b963}
-footer{margin-top:40px;background:#2d2058;color:white;text-align:center;padding:25px}footer p{margin:7px}footer a{color:#ffd78a}
-.admin-overlay{display:none;position:fixed;inset:0;background:#140d2abc;z-index:30;overflow:auto;padding:18px}.admin-overlay.open{display:block}.admin-panel{max-width:900px;margin:20px auto;background:white;border-radius:15px;padding:20px}
-.admin-top{display:flex;justify-content:space-between;margin-bottom:18px}.admin-panel h2,.admin-panel h3{color:var(--dark);margin-bottom:12px}.admin-panel input,.admin-panel select,.admin-panel textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd;border-radius:7px;font:15px Arial}
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-button{border:0;border-radius:7px;padding:11px 14px;background:var(--dark);color:white;font-weight:bold;margin:4px 4px 4px 0}.secondary{background:#777}.danger{background:#b00020}.green{background:#087d4b}
-.admin-note{background:#f5f0fb;padding:12px;border-radius:8px;margin:10px 0;color:#49445a;font-size:14px;line-height:1.5}.admin-row,.order-card{border:1px solid #e6e0ef;border-radius:8px;padding:12px;margin:8px 0}.admin-row{display:flex;align-items:center;gap:10px}.admin-row img{width:55px;height:55px;object-fit:cover}.admin-row-info{flex:1}.admin-row-info strong{display:block}.hidden{display:none!important}
-#trackingResult{max-width:500px;margin:15px auto 0;text-align:left}.tracking-card{background:white;padding:15px;border-radius:10px;border:1px solid #ddd;line-height:1.8;overflow-wrap:anywhere}
-@media(max-width:600px){.hero h1{font-size:28px}.products{grid-template-columns:repeat(2,1fr);gap:12px}.product img,.no-image{height:170px}.product-info{padding:10px}.product h3{font-size:14px}.product-buttons{flex-direction:column}.cart-panel{width:100%}.admin-grid{grid-template-columns:1fr}.logo{font-size:19px}}
+.logo{font-size:23px;font-weight:bold}.header-actions{display:flex;gap:8px}
+.cart-btn,.admin-link{background:white;color:var(--dark);border:0;padding:10px 14px;border-radius:9px;font-weight:bold}
+.hero{background:linear-gradient(135deg,#39276f,#7455bb,#c47aa7);color:white;text-align:center;padding:50px 20px}
+.hero h1{font-size:36px;margin-bottom:12px}.hero p{margin:7px}
+.container{max-width:1200px;margin:auto;padding:25px 15px}
+.search-box{max-width:600px;margin:10px auto 20px}
+.search-box input{width:100%;padding:14px;border:1px solid #ded8ee;border-radius:12px;font-size:16px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:25px}
+.category-btn{border:1px solid #e1d9f1;background:white;padding:9px 14px;border-radius:20px;font-weight:bold;color:var(--dark)}
+.category-btn.active{background:var(--purple);color:white}
+.section-title{text-align:center;margin-bottom:20px;color:var(--dark)}
+.status-message,.no-results{text-align:center;padding:15px;color:var(--muted)}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.product{background:white;border:1px solid #eee;border-radius:15px;overflow:hidden;box-shadow:0 4px 16px #301f5b15}
+.product img,.no-image{width:100%;height:210px;object-fit:cover;background:#f1edf7}
+.no-image{display:flex;align-items:center;justify-content:center;color:#777}
+.product-info{padding:14px}.product h3{font-size:17px;margin-bottom:7px}
+.category-label{display:inline-block;font-size:12px;background:#f1eafa;color:var(--dark);padding:4px 8px;border-radius:10px;margin-bottom:9px}
+.price{font-size:19px;font-weight:bold;color:var(--dark);margin-bottom:8px}
+.stock-status{font-size:13px;font-weight:bold;color:var(--green);margin-bottom:10px}
+.low{color:#ad6900}.out{color:var(--red)}.unset{color:var(--muted)}
+.product-options{margin-bottom:10px}.option-group{margin-bottom:8px}
+.option-group label{display:block;font-size:13px;font-weight:bold}
+.option-group select,.option-group input{width:100%;padding:9px;border:1px solid #ddd;border-radius:7px}
+.product-buttons{display:flex;gap:8px}
+.add-btn,.buy-btn{flex:1;padding:11px 5px;border:0;border-radius:8px;color:white;font-weight:bold}
+.add-btn{background:var(--dark)}.buy-btn{background:#168b60}
+button{cursor:pointer}.product-buttons button:disabled{background:#aaa}
+.cart-panel{position:fixed;right:-430px;top:0;width:410px;max-width:100%;height:100%;background:white;z-index:20;box-shadow:-4px 0 18px #0003;transition:.3s;padding:20px;overflow:auto}
+.cart-panel.open{right:0}
+.cart-header{display:flex;justify-content:space-between;margin-bottom:20px;color:var(--dark)}
+.close-cart{padding:8px 12px;border:0}
+.cart-item{border-bottom:1px solid #eee;padding:14px 0}
+.cart-controls{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cart-controls button{padding:5px 10px;background:var(--dark);color:white;border:0;border-radius:5px}
+.remove-btn{background:var(--red)!important}
+.selected-options{background:#f7f3fb;padding:8px;margin-top:8px}
+.cart-total{font-size:21px;font-weight:bold;margin:20px 0;color:var(--dark)}
+.customer-form{margin-top:20px;border-top:1px solid #eee;padding-top:18px}
+.customer-form h3{margin-bottom:12px;color:var(--dark)}
+.customer-form input,.customer-form textarea{width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px;font:15px Arial}
+.customer-form textarea{min-height:80px}
+.paystack-btn,.whatsapp-btn{width:100%;padding:14px;border:0;border-radius:8px;color:white;font-weight:bold;font-size:16px;margin-bottom:10px}
+.paystack-btn{background:#087d4b}.whatsapp-btn{background:#20b963}
+footer{margin-top:40px;background:#2d2058;color:white;text-align:center;padding:25px}
+footer p{margin:7px}footer a{color:#ffd78a}
+.admin-overlay{display:none;position:fixed;inset:0;background:#140d2abc;z-index:30;overflow:auto;padding:18px}
+.admin-overlay.open{display:block}
+.admin-panel{max-width:900px;margin:20px auto;background:white;border-radius:15px;padding:20px}
+.admin-top{display:flex;justify-content:space-between;margin-bottom:18px}
+.admin-panel h2,.admin-panel h3{color:var(--dark);margin-bottom:12px}
+.admin-panel input,.admin-panel select,.admin-panel textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd;border-radius:7px;font:15px Arial}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-button{border:0;border-radius:7px;padding:11px 14px;background:var(--dark);color:white;font-weight:bold;margin:4px 4px 4px 0}
+.secondary{background:#777}.danger{background:#b00020}.green{background:#087d4b}
+.admin-note{background:#f5f0fb;padding:12px;border-radius:8px;margin:10px 0;color:#49445a;font-size:14px;line-height:1.5}
+.admin-row,.order-card{border:1px solid #e6e0ef;border-radius:8px;padding:12px;margin:8px 0}
+.admin-row{display:flex;align-items:center;gap:10px}
+.admin-row img{width:55px;height:55px;object-fit:cover}
+.admin-row-info{flex:1}.admin-row-info strong{display:block}
+.hidden{display:none!important}
+#trackingResult{max-width:500px;margin:15px auto 0;text-align:left}
+.tracking-card{background:white;padding:15px;border-radius:10px;border:1px solid #ddd;line-height:1.8;overflow-wrap:anywhere}
+
+/* NEW ORDER CONFIRMATION AND COPY BUTTON */
+.receipt-overlay{display:none;position:fixed;inset:0;background:#140d2ad9;z-index:100;align-items:center;justify-content:center;padding:15px}
+.receipt-overlay.open{display:flex}
+.receipt-card{background:white;width:100%;max-width:440px;padding:25px;border-radius:16px;text-align:center;box-shadow:0 10px 35px #0004}
+.receipt-check{font-size:45px;color:var(--green);margin-bottom:10px}
+.receipt-card h2{color:var(--dark);margin-bottom:10px}
+.receipt-card p{line-height:1.6;margin:8px 0}
+.order-number-box{background:#f3effb;border:2px dashed var(--purple);border-radius:10px;padding:15px;margin:18px 0;overflow-wrap:anywhere}
+.order-number-box strong{display:block;color:var(--dark);font-size:17px;margin-top:7px}
+.copy-order-btn,.send-order-btn,.receipt-close-btn{width:100%;padding:14px;border:0;border-radius:8px;color:white;font-weight:bold;font-size:15px;margin-top:10px}
+.copy-order-btn{background:var(--dark)}
+.send-order-btn{background:#20b963}
+.receipt-close-btn{background:#777}
+.copy-status{font-size:13px;color:var(--green);font-weight:bold;min-height:18px}
+@media(max-width:600px){
+.hero h1{font-size:28px}
+.products{grid-template-columns:repeat(2,1fr);gap:12px}
+.product img,.no-image{height:170px}
+.product-info{padding:10px}.product h3{font-size:14px}
+.product-buttons{flex-direction:column}
+.cart-panel{width:100%}.admin-grid{grid-template-columns:1fr}
+.logo{font-size:19px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">Erin Enterprises</div><div class="header-actions">
-<button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button><button class="admin-link" onclick="openAdmin()">Admin</button></div></header>
-<section class="hero"><h1>Welcome to Erin Enterprises</h1><p>Quality products at affordable prices.</p><p>Shop online and order easily through WhatsApp.</p></section>
+
+<header>
+<div class="logo">Erin Enterprises</div>
+<div class="header-actions">
+<button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+<button class="admin-link" onclick="openAdmin()">Admin</button>
+</div>
+</header>
+
+<section class="hero">
+<h1>Welcome to Erin Enterprises</h1>
+<p>Quality products at affordable prices.</p>
+<p>Shop online and order easily through WhatsApp.</p>
+</section>
+
 <div class="container">
-<div class="search-box"><input id="searchInput" placeholder="🔎 Search for a product..." oninput="filterProducts()"></div>
+<div class="search-box">
+<input id="searchInput" placeholder="🔎 Search for a product..." oninput="filterProducts()">
+</div>
+
 <div class="categories">
 <button class="category-btn active" onclick="selectCategory('All',this)">All</button>
-<button class="category-btn" onclick="selectCategory('Beauty',this)">Beauty</button><button class="category-btn" onclick="selectCategory('Hair',this)">Hair</button>
-<button class="category-btn" onclick="selectCategory('Health',this)">Health</button><button class="category-btn" onclick="selectCategory('Home',this)">Home</button>
-<button class="category-btn" onclick="selectCategory('Fashion',this)">Fashion</button><button class="category-btn" onclick="selectCategory('Electronics',this)">Electronics</button></div>
-<h2 class="section-title">Our Products</h2><div id="loadStatus" class="status-message">Loading Erin Enterprises products...</div>
-<div class="products" id="products"></div><div class="no-results" id="noResults" style="display:none">No products found.</div>
+<button class="category-btn" onclick="selectCategory('Beauty',this)">Beauty</button>
+<button class="category-btn" onclick="selectCategory('Hair',this)">Hair</button>
+<button class="category-btn" onclick="selectCategory('Health',this)">Health</button>
+<button class="category-btn" onclick="selectCategory('Home',this)">Home</button>
+<button class="category-btn" onclick="selectCategory('Fashion',this)">Fashion</button>
+<button class="category-btn" onclick="selectCategory('Electronics',this)">Electronics</button>
+</div>
 
-<!-- CUSTOMER ORDER TRACKING -->
+<h2 class="section-title">Our Products</h2>
+<div id="loadStatus" class="status-message">Loading Erin Enterprises products...</div>
+<div class="products" id="products"></div>
+<div class="no-results" id="noResults" style="display:none">No products found.</div>
+
 <div class="admin-note" style="margin-top:30px;text-align:center">
 <h2 style="color:#39276f;margin-bottom:10px">Track Your Order</h2>
 <p>Enter your order number and the phone number used when ordering.</p>
 <input id="trackingOrderId" type="text" placeholder="Enter your order number" style="width:100%;max-width:400px;padding:12px;margin:12px 0;border:1px solid #ddd;border-radius:8px">
 <input id="trackingPhone" type="tel" placeholder="Enter your phone number" style="width:100%;max-width:400px;padding:12px;margin-bottom:12px;border:1px solid #ddd;border-radius:8px">
-<br><button class="admin-button green" onclick="trackMyOrder()">Track My Order</button>
+<br>
+<button class="admin-button green" onclick="trackMyOrder()">Track My Order</button>
 <div id="trackingResult" style="margin-top:15px"></div>
 </div>
 </div>
 
-<div class="cart-panel" id="cartPanel"><div class="cart-header"><h2>🛒 Your Cart</h2><button class="close-cart" onclick="closeCart()">✕</button></div>
-<div id="cartItems"></div><div class="cart-total">Total: ₦<span id="cartTotal">0</span></div>
-<div class="customer-form"><h3>Customer Details</h3><input id="customerName" placeholder="Your full name" autocomplete="name">
-<input id="customerPhone" type="tel" placeholder="Your phone number" autocomplete="tel"><input id="customerEmail" type="email" placeholder="Your email address" autocomplete="email">
-<textarea id="customerAddress" placeholder="Delivery address" autocomplete="street-address"></textarea></div>
-<button class="paystack-btn" onclick="payWithPaystack()">💳 Pay with Paystack</button><button class="whatsapp-btn" onclick="checkoutWhatsApp()">💬 Order via WhatsApp</button>
-<p style="font-size:12px;color:#777">For paid orders, verify the transaction reference in Paystack before dispatch.</p></div>
+<div class="cart-panel" id="cartPanel">
+<div class="cart-header">
+<h2>🛒 Your Cart</h2>
+<button class="close-cart" onclick="closeCart()">✕</button>
+</div>
+<div id="cartItems"></div>
+<div class="cart-total">Total: ₦<span id="cartTotal">0</span></div>
+<div class="customer-form">
+<h3>Customer Details</h3>
+<input id="customerName" placeholder="Your full name" autocomplete="name">
+<input id="customerPhone" type="tel" placeholder="Your phone number" autocomplete="tel">
+<input id="customerEmail" type="email" placeholder="Your email address" autocomplete="email">
+<textarea id="customerAddress" placeholder="Delivery address" autocomplete="street-address"></textarea>
+</div>
+<button class="paystack-btn" onclick="payWithPaystack()">💳 Pay with Paystack</button>
+<button class="whatsapp-btn" onclick="checkoutWhatsApp()">💬 Order via WhatsApp</button>
+<p style="font-size:12px;color:#777">For paid orders, verify the transaction reference in Paystack before dispatch.</p>
+</div>
 
-<div class="admin-overlay" id="adminOverlay"><div class="admin-panel">
-<div class="admin-top"><h2>Erin Enterprises Admin</h2><button class="admin-button secondary" onclick="closeAdmin()">Close</button></div>
-<div id="adminLogin"><h3>Admin Login</h3><p>Sign in with your authorised Supabase admin account.</p><input id="adminEmail" type="email" placeholder="Admin email"><input id="adminPassword" type="password" placeholder="Password">
-<button class="admin-button green" onclick="adminLogin()">Sign in</button><p id="adminLoginStatus" class="admin-note">Only your authorised admin account should be used here.</p></div>
-<div id="adminWorkspace" class="hidden"><div class="admin-note">Add products, upload pictures, edit details and manage stock.</div>
-<h3 id="productFormHeading">Add a new product</h3><input id="editProductId" type="hidden"><label>Product name</label><input id="adminProductName" placeholder="e.g. New body cream">
-<div class="admin-grid"><div><label>Price (₦)</label><input id="adminProductPrice" type="number" min="1"></div><div><label>Category</label><select id="adminProductCategory"><option>Beauty</option><option>Hair</option><option>Health</option><option>Home</option><option>Fashion</option><option>Electronics</option></select></div>
-<div><label>Available stock (units)</label><input id="adminProductStock" type="number" min="0"></div></div>
-<label>Product picture</label><input id="adminProductImage" type="file" accept="image/*"><div id="imageStatus" class="admin-note">Choose an image. When editing, leave empty to keep current picture.</div>
-<label>Product options (optional JSON)</label><textarea id="adminProductOptions" rows="3">{}</textarea>
-<button class="admin-button green" onclick="saveProduct()">Save product</button><button class="admin-button secondary" onclick="resetProductForm()">Clear form</button>
-<h3>Customer Orders</h3><button class="admin-button" onclick="loadAdminOrders()">Refresh orders</button><div id="adminOrders" class="admin-note">Sign in to view orders.</div>
-<h3>Your products</h3><div id="adminProductList">Loading products...</div><button class="admin-button secondary" onclick="adminLogout()">Sign out</button>
-</div></div></div>
-<footer><p>© 2026 Erin Enterprises. All Rights Reserved.</p><p>WhatsApp: <a href="https://wa.me/2348125253898" target="_blank" rel="noopener">+234 812 525 3898</a></p><p>Email: Erinsenterprisesvarieties@gmail.com</p></footer>
+<!-- ORDER CONFIRMATION WINDOW -->
+<div class="receipt-overlay" id="receiptOverlay">
+<div class="receipt-card">
+<div class="receipt-check">✓</div>
+<h2>Order Saved Successfully!</h2>
+<p>Your Erin Enterprises order has been saved.</p>
+<p>Please copy and keep your order number. You will need it to track your order.</p>
+<div class="order-number-box">
+<span>Your Order Number</span>
+<strong id="receiptOrderNumber"></strong>
+</div>
+<button class="copy-order-btn" onclick="copyOrderNumber()">📋 COPY ORDER NUMBER</button>
+<p class="copy-status" id="copyStatus"></p>
+<button class="send-order-btn" id="receiptWhatsAppButton" onclick="sendReceiptWhatsApp()">💬 SEND ORDER TO WHATSAPP</button>
+<button class="receipt-close-btn" onclick="closeReceipt()">Close</button>
+</div>
+</div>
+
+<div class="admin-overlay" id="adminOverlay">
+<div class="admin-panel">
+<div class="admin-top">
+<h2>Erin Enterprises Admin</h2>
+<button class="admin-button secondary" onclick="closeAdmin()">Close</button>
+</div>
+
+<div id="adminLogin">
+<h3>Admin Login</h3>
+<p>Sign in with your authorised Supabase admin account.</p>
+<input id="adminEmail" type="email" placeholder="Admin email">
+<input id="adminPassword" type="password" placeholder="Password">
+<button class="admin-button green" onclick="adminLogin()">Sign in</button>
+<p id="adminLoginStatus" class="admin-note">Only your authorised admin account should be used here.</p>
+</div>
+
+<div id="adminWorkspace" class="hidden">
+<div class="admin-note">Add products, upload pictures, edit details and manage stock.</div>
+<h3 id="productFormHeading">Add a new product</h3>
+<input id="editProductId" type="hidden">
+<label>Product name</label>
+<input id="adminProductName" placeholder="e.g. New body cream">
+
+<div class="admin-grid">
+<div><label>Price (₦)</label><input id="adminProductPrice" type="number" min="1"></div>
+<div>
+<label>Category</label>
+<select id="adminProductCategory">
+<option>Beauty</option><option>Hair</option><option>Health</option>
+<option>Home</option><option>Fashion</option><option>Electronics</option>
+</select>
+</div>
+<div><label>Available stock (units)</label><input id="adminProductStock" type="number" min="0"></div>
+</div>
+
+<label>Product picture</label>
+<input id="adminProductImage" type="file" accept="image/*">
+<div id="imageStatus" class="admin-note">Choose an image. When editing, leave empty to keep current picture.</div>
+
+<label>Product options (optional JSON)</label>
+<textarea id="adminProductOptions" rows="3">{}</textarea>
+<button class="admin-button green" onclick="saveProduct()">Save product</button>
+<button class="admin-button secondary" onclick="resetProductForm()">Clear form</button>
+
+<h3>Customer Orders</h3>
+<button class="admin-button" onclick="loadAdminOrders()">Refresh orders</button>
+<div id="adminOrders" class="admin-note">Sign in to view orders.</div>
+
+<h3>Your products</h3>
+<div id="adminProductList">Loading products...</div>
+<button class="admin-button secondary" onclick="adminLogout()">Sign out</button>
+</div>
+</div>
+</div>
+
+<footer>
+<p>© 2026 Erin Enterprises. All Rights Reserved.</p>
+<p>WhatsApp: <a href="https://wa.me/2348125253898" target="_blank" rel="noopener">+234 812 525 3898</a></p>
+<p>Email: Erinsenterprisesvarieties@gmail.com</p>
+</footer>
 
 <script>
 const PAYSTACK_PUBLIC_KEY="pk_live_caee99bf950a74d75facd70e10e40781dabe9f3c";
-const WHATSAPP_NUMBER="2348125253898",SUPABASE_URL="https://szvnmmmtnrucqhguumia.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_DLi_RoprPf4saGfxr3LWVg_rrKDzou5",STORAGE_BUCKET="product-images";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let products=[],cart=[],selectedCategory="All",currentAdmin=null;
-const productImages={"Dodo Skin Gold":"20260921_115408.jpg","Wig Stand":"20260921_115710.jpg","Whitening Cream":"20260921_115803.jpg","Charcoal Whitening Teeth":"20260921_115527.jpg","Body Mix Perfume":"20260921_115746.jpg","Eyebrows Sharpener":"20260921_115455.jpg","Pipe Cleaner":"20260921_115557.jpg","Dish Washer Powder":"20260921_115725.jpg","Children Shoes":"IMG-20260708-WA0104.jpg","Gold Angel Perfume":"20260921_115754.jpg","Dermaliss White Lotion":"20260921_115742.jpg","Dr Paris Cream":"20260901_143051.jpg","SP Toothpaste":"20260921_115546.jpg","Rechargeable Chopper":"20260921_115624.jpg","Hand Cream":"20260921_115518.jpg","Thrift Clothes":"1688_image_share_9c8e4f0d5a9bfe7edbdb4a79ed4ce007.jpg","Sulphur Active Hair Cream":"20260921_115432.jpg","Magic Black Hair Cream":"20260921_115839.jpg","Vitamin C Cream":"20260901_143158.jpg","Pearl Cream":"20260901_143019.jpg","Yellow Pawpaw Cream":"20260901_143137.jpg","Asantee Body Cream Gold":"20260901_143214.jpg","Knife Sharpener":"20260921_115631.jpg","Aloe Vera Cream":"20260921_115736.jpg","Dental Oral Care Kits":"20260921_115703.jpg","Mosquito Shocker":"20260921_115607.jpg","Vivon Cocoa Shea Butter":"20260901_143149.jpg","P. Clinic":"20260901_142937.jpg","Vivon Kiddies":"20260901_143125.jpg","Dodo Black Soap":"20260901_143254.jpg","Kiddies Shoes":"IMG-20260913-WA0013.jpg"};
-function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function prepareOptions(p){if(p.options&&typeof p.options==="object"&&Object.keys(p.options).length)return p.options;if(p.name==="Children Shoes")return{size:{type:"select",label:"Size",values:["29","30"]},colour:{type:"text",label:"Colour"}};if(["Thrift Clothes","Kiddies Shoes"].includes(p.name))return{size:{type:"text",label:"Size"},colour:{type:"text",label:"Colour"}};return{};}
-function getStockValue(r){return r.stock==null||r.stock===""?null:Number(r.stock);}
-async function loadProducts(){const s=document.getElementById("loadStatus");s.textContent="Loading products...";try{const{data,error}=await supabaseClient.from("products").select("id,name,price,category,image_url,options,stock").order("created_at",{ascending:false});if(error)throw error;products=(data||[]).map(r=>({id:r.id,name:r.name,price:Number(r.price),category:r.category,image:r.image_url||productImages[r.name]||"",options:prepareOptions(r),stock:getStockValue(r)}));s.textContent=products.length?`${products.length} products available`:"No products have been added yet.";displayProducts();updateCart();if(currentAdmin)renderAdminProducts();}catch(e){console.error(e);s.textContent="Products could not be loaded: "+e.message;}}
-function createOptions(p,i){let h="";for(const k of Object.keys(p.options||{})){const o=p.options[k],label=o.label||k,id=`option-${i}-${k}`;h+=`<div class="option-group"><label>${escapeHTML(label)}</label>`;if(o.type==="select"&&Array.isArray(o.values)){h+=`<select id="${escapeHTML(id)}"><option value="">Select ${escapeHTML(label)}</option>${o.values.map(v=>`<option>${escapeHTML(v)}</option>`).join("")}</select>`;}else h+=`<input id="${escapeHTML(id)}" placeholder="${escapeHTML(o.placeholder||"Enter "+label)}">`;h+="</div>";}return h?`<div class="product-options">${h}</div>`:"";}
-function getProductOptions(i){const p=products[i],o={};for(const k of Object.keys(p.options||{})){const v=document.getElementById(`option-${i}-${k}`)?.value.trim();if(!v){alert("Please enter/select "+(p.options[k].label||k));return null;}o[k]=v;}return o;}
-function stockStatus(p){if(p.stock===null)return'<div class="stock-status unset">Stock availability on request</div>';if(p.stock<=0)return'<div class="stock-status out">Out of stock</div>';if(p.stock<=5)return`<div class="stock-status low">Only ${p.stock} left — low stock</div>`;return'<div class="stock-status">In stock</div>';}
-function displayProducts(list=products){const c=document.getElementById("products"),n=document.getElementById("noResults");c.innerHTML="";n.style.display=list.length?"none":"block";list.forEach(p=>{const i=products.indexOf(p),d=document.createElement("div"),sold=p.stock!==null&&p.stock<=0;d.className="product";d.innerHTML=`${p.image?`<img src="${escapeHTML(p.image)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:""}<div class="no-image" ${p.image?'style="display:none"':""}>📷 Image unavailable</div><div class="product-info"><h3>${escapeHTML(p.name)}</h3><span class="category-label">${escapeHTML(p.category)}</span><div class="price">₦${p.price.toLocaleString("en-NG")}</div>${stockStatus(p)}${createOptions(p,i)}<div class="product-buttons"><button class="add-btn" onclick="addToCart(${i})" ${sold?"disabled":""}>🛒 Add</button><button class="buy-btn" onclick="buyNow(${i})" ${sold?"disabled":""}>Buy Now</button></div></div>`;c.appendChild(d);});}
-function filterProducts(){const q=document.getElementById("searchInput").value.toLowerCase().trim();displayProducts(products.filter(p=>p.name.toLowerCase().includes(q)&&(selectedCategory==="All"||p.category===selectedCategory)));}
-function selectCategory(cat,b){selectedCategory=cat;document.querySelectorAll(".category-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");filterProducts();}
-function addToCart(i){const p=products[i];if(!p||p.stock!==null&&p.stock<=0){alert("This product is out of stock.");return;}const options=getProductOptions(i);if(options===null)return;const found=cart.find(x=>x.index===i&&JSON.stringify(x.options)===JSON.stringify(options)),qty=(found?.quantity||0)+1;if(p.stock!==null&&qty>p.stock){alert("Only "+p.stock+" available.");return;}if(found)found.quantity++;else cart.push({index:i,quantity:1,options});updateCart();}
-function buyNow(i){const n=cart.reduce((s,x)=>s+x.quantity,0);addToCart(i);if(cart.reduce((s,x)=>s+x.quantity,0)>n)openCart();}
-function formatOptions(o){return o&&Object.keys(o).length?'<div class="selected-options">'+Object.entries(o).map(([k,v])=>`<div>${escapeHTML(k)}: ${escapeHTML(v)}</div>`).join("")+"</div>":"";}
-function optionsForMessage(o){return o&&Object.keys(o).length?Object.entries(o).map(([k,v])=>` | ${k}: ${v}`).join(""):"";}
-function getCartTotal(){return cart.reduce((s,x)=>s+(products[x.index]?.price||0)*x.quantity,0);}
-function updateCart(){const c=document.getElementById("cartItems");c.innerHTML=cart.length?"":'<p style="text-align:center;padding:25px">Your cart is empty.</p>';let count=0;cart.forEach((x,i)=>{const p=products[x.index];if(!p)return;count+=x.quantity;const d=document.createElement("div");d.className="cart-item";d.innerHTML=`<h4>${escapeHTML(p.name)}</h4><p>₦${p.price.toLocaleString("en-NG")} each</p>${formatOptions(x.options)}<div class="cart-controls"><button onclick="changeQuantity(${i},-1)">−</button>${x.quantity}<button onclick="changeQuantity(${i},1)">+</button><button class="remove-btn" onclick="removeFromCart(${i})">Remove</button></div><p><strong>₦${(p.price*x.quantity).toLocaleString("en-NG")}</strong></p>`;c.appendChild(d);});document.getElementById("cartCount").textContent=count;document.getElementById("cartTotal").textContent=getCartTotal().toLocaleString("en-NG");}
-function changeQuantity(i,n){const x=cart[i],p=products[x.index];if(n>0&&p.stock!==null&&x.quantity+n>p.stock){alert("Stock limit reached.");return;}x.quantity+=n;if(x.quantity<=0)cart.splice(i,1);updateCart();}
-function removeFromCart(i){cart.splice(i,1);updateCart();}function openCart(){document.getElementById("cartPanel").classList.add("open");}function closeCart(){document.getElementById("cartPanel").classList.remove("open");}
-function checkCartStock(){for(const x of cart){const p=products[x.index];if(!p||p.stock!==null&&x.quantity>p.stock){alert("Please check stock for "+(p?.name||"an item"));return false;}}return true;}
-function getCustomerDetails(emailRequired=false){const d={name:customerName.value.trim(),phone:customerPhone.value.trim(),email:customerEmail.value.trim(),address:customerAddress.value.trim()};if(!cart.length){alert("Your cart is empty.");return null;}if(!d.name||!d.phone||!d.address||emailRequired&&!d.email){alert("Please enter your name, phone number"+(emailRequired?", email":"")+" and delivery address.");return null;}if(emailRequired&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){alert("Enter a valid email address.");return null;}return d;}
-function orderItems(){return cart.map(x=>{const p=products[x.index];return{product_id:p.id,name:p.name,price:p.price,quantity:x.quantity,options:x.options||{},line_total:p.price*x.quantity};});}
-function buildOrderText(){return cart.map(x=>{const p=products[x.index];return`• ${p.name}${optionsForMessage(x.options)} x${x.quantity} = ₦${(p.price*x.quantity).toLocaleString("en-NG")}\n`;}).join("");}
-async function saveOrder(d,method,status,reference=""){if(!d?.name||!d.phone||!d.address)throw Error("Customer name, phone and address are required.");const record={customer_phone:d.phone,delivery_address:d.address,items:{customer:{name:d.name,phone:d.phone,email:d.email||""},products:orderItems()},total:getCartTotal(),payment_method:method,payment_status:status,order_status:"New",paystack_reference:reference||null};const{data,error}=await supabaseClient.from("orders").insert(record).select().single();if(error)throw error;return data;}
-async function checkoutWhatsApp(){const d=getCustomerDetails();if(!d||!checkCartStock())return;const btn=document.querySelector(".whatsapp-btn"),msg=`Hello Erin Enterprises!\n\nNEW ORDER\n\nCustomer Name: ${d.name}\nPhone: ${d.phone}\nDelivery Address: ${d.address}\n\nORDER ITEMS:\n${buildOrderText()}\nTOTAL: ₦${getCartTotal().toLocaleString("en-NG")}\n\nI have submitted this order on the website. Please confirm.`;const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);if(btn){btn.disabled=true;btn.textContent="Processing order...";}const w=window.open(url,"_blank");try{const saved=await saveOrder(d,"WhatsApp","Awaiting confirmation");alert("Order saved. Your order number is:\n"+saved.id+"\n\nKeep it to track your order.");if(!w)location.assign(url);}catch(e){alert("WhatsApp opened, but order saving failed: "+e.message);if(!w)location.assign(url);}finally{if(btn){btn.disabled=false;btn.textContent="💬 Order via WhatsApp";}}}
-function payWithPaystack(){const d=getCustomerDetails(true);if(!d||!checkCartStock())return;if(!window.PaystackPop){alert("Paystack could not load.");return;}const total=getCartTotal();if(total<=0){alert("Invalid order total.");return;}new PaystackPop().newTransaction({key:PAYSTACK_PUBLIC_KEY,email:d.email,amount:total*100,currency:"NGN",firstName:d.name,phone:d.phone,metadata:{customer_name:d.name,customer_phone:d.phone,delivery_address:d.address,order_total:total,store:"Erin Enterprises",order_items:buildOrderText()},onSuccess:async t=>{try{const saved=await saveOrder(d,"Paystack","Awaiting verification",t.reference);const msg=`Hello Erin Enterprises!\n\nPAYSTACK PAYMENT — PLEASE VERIFY\nCustomer: ${d.name}\nPhone: ${d.phone}\nDelivery: ${d.address}\n\n${buildOrderText()}\nTotal: ₦${total.toLocaleString("en-NG")}\nPaystack Reference: ${t.reference}\nOrder Number: ${saved.id}\nPlease verify payment before dispatch.`;alert("Order saved. Your order number is:\n"+saved.id+"\n\nKeep it to track your order.");location.href=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;}catch(e){alert("Payment callback received but order saving failed. Keep Paystack reference "+t.reference+". Error: "+e.message);}},onCancel:()=>alert("Payment was cancelled. No order was saved."),onError:e=>{console.error(e);alert("Payment could not be completed. Please try again.");}});}
-function openAdmin(){document.getElementById("adminOverlay").classList.add("open");}function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");}
-async function adminLogin(){const email=adminEmail.value.trim(),password=adminPassword.value,s=adminLoginStatus;s.textContent="Signing in...";const{data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){s.textContent="Login failed: "+error.message;return;}currentAdmin=data.user;document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminWorkspace").classList.remove("hidden");await renderAdminProducts();await loadAdminOrders();}
-async function adminLogout(){await supabaseClient.auth.signOut();currentAdmin=null;document.getElementById("adminWorkspace").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");document.getElementById("adminPassword").value="";document.getElementById("adminOrders").textContent="Sign in to view orders.";}
-function resetProductForm(){editProductId.value="";adminProductName.value="";adminProductPrice.value="";adminProductCategory.value="Beauty";adminProductStock.value="";adminProductImage.value="";adminProductOptions.value="{}";productFormHeading.textContent="Add a new product";}
-async function saveProduct(){if(!currentAdmin){alert("Sign in first.");return;}const id=editProductId.value,name=adminProductName.value.trim(),price=Number(adminProductPrice.value),category=adminProductCategory.value,file=adminProductImage.files[0];if(!name||!Number.isInteger(price)||price<=0){alert("Enter product name and valid price.");return;}let options;try{options=JSON.parse(adminProductOptions.value||"{}");if(!options||Array.isArray(options)||typeof options!=="object")throw Error();}catch{alert("Options must be valid JSON.");return;}try{let imageUrl=id?(products.find(p=>p.id===id)?.image||""):"";if(file){const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const{error}=await supabaseClient.storage.from(STORAGE_BUCKET).upload(path,file);if(error)throw error;imageUrl=supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;}const st=adminProductStock.value.trim();const stock=st===""?null:Number(st);if(stock!==null&&(!Number.isInteger(stock)||stock<0))throw Error("Stock must be zero or a positive whole number.");const record={name,price,category,image_url:imageUrl,options,stock};const res=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);if(res.error)throw res.error;alert("Product saved successfully.");resetProductForm();await loadProducts();await renderAdminProducts();}catch(e){alert("Could not save product: "+e.message);}}
-async function renderAdminProducts(){if(!currentAdmin)return;const box=adminProductList;box.textContent="Loading products...";const{data,error}=await supabaseClient.from("products").select("id,name,price,category,image_url,options,stock").order("created_at",{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML="";(data||[]).forEach(p=>{const s=getStockValue(p),label=s===null?"Not set":s===0?"OUT OF STOCK":s<=5?`${s} — LOW STOCK`:`${s} — In stock`,d=document.createElement("div");d.className="admin-row";d.innerHTML=`${p.image_url?`<img src="${escapeHTML(p.image_url)}">`:"📷"}<div class="admin-row-info"><strong>${escapeHTML(p.name)}</strong>₦${Number(p.price).toLocaleString("en-NG")} · ${escapeHTML(p.category)} · Stock: ${label}</div><button class="admin-button" onclick="editProduct('${p.id}')">Edit</button><button class="admin-button danger" onclick="deleteProduct('${p.id}')">Delete</button>`;box.appendChild(d);});}
-function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return alert("Refresh and try again.");editProductId.value=p.id;adminProductName.value=p.name;adminProductPrice.value=p.price;adminProductCategory.value=p.category;adminProductStock.value=p.stock??"";adminProductOptions.value=JSON.stringify(p.options||{},null,2);adminProductImage.value="";productFormHeading.textContent="Edit product";document.querySelector(".admin-panel").scrollIntoView({behavior:"smooth"});}
-async function deleteProduct(id){if(!currentAdmin||!confirm("Delete this product?"))return;const{error}=await supabaseClient.from("products").delete().eq("id",id);if(error)return alert(error.message);await loadProducts();await renderAdminProducts();}
-function customerFromItems(items){return items&&typeof items==="object"&&!Array.isArray(items)?items.customer||{}:{};}
-function productsFromItems(items){return Array.isArray(items)?items:items&&Array.isArray(items.products)?items.products:[];}
-async function loadAdminOrders(){if(!currentAdmin)return;const box=adminOrders;box.textContent="Loading orders...";const{data,error}=await supabaseClient.from("orders").select("id,delivery_address,items,total,payment_method,payment_status,order_status,paystack_reference,created_at").order("created_at",{ascending:false});if(error){box.textContent="Could not load orders: "+error.message;return;}if(!data?.length){box.textContent="No customer orders yet.";return;}box.innerHTML="";data.forEach(o=>{const c=customerFromItems(o.items),items=productsFromItems(o.items),d=document.createElement("div");d.className="order-card";d.innerHTML=`<h4>Order ${escapeHTML(o.id)}</h4><p><b>Customer:</b> ${escapeHTML(c.name||"Not recorded")}</p><p><b>Phone:</b> ${escapeHTML(c.phone||o.customer_phone||"Not recorded")}</p><p><b>Delivery:</b> ${escapeHTML(o.delivery_address||"")}</p><p><b>Items:</b> ${items.map(x=>`${escapeHTML(x.name)} × ${Number(x.quantity||1)}`).join(", ")}</p><p><b>Total:</b> ₦${Number(o.total||0).toLocaleString("en-NG")}</p><p><b>Payment:</b> ${escapeHTML(o.payment_status||"Pending")} (${escapeHTML(o.payment_method||"")})</p><p><b>Order status:</b> ${escapeHTML(o.order_status||"New")}</p><p><b>Paystack reference:</b> ${escapeHTML(o.paystack_reference||"—")}</p><p><b>Date:</b> ${o.created_at?new Date(o.created_at).toLocaleString():""}</p>`;box.appendChild(d);});}
+const WHATSAPP_NUMBER="2348125253898";
+const SUPABASE_URL="https://szvnmmmtnrucqhguumia.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_DLi_RoprPf4saGfxr3LWVg_rrKDzou5";
+const STORAGE_BUCKET="product-images";
 
-/* Secure public tracking uses a Supabase RPC function.
-   It returns only the matching order's safe tracking fields. */
-async function trackMyOrder(){const id=document.getElementById("trackingOrderId").value.trim(),phone=document.getElementById("trackingPhone").value.trim(),box=document.getElementById("trackingResult");if(!id||!phone){box.innerHTML='<p style="color:#bd3045">Please enter both your order number and phone number.</p>';return;}box.innerHTML="<p>Checking your order...</p>";try{const{data,error}=await supabaseClient.rpc("track_customer_order",{p_order_id:id,p_phone:phone});if(error)throw error;if(!data||!data.found){box.innerHTML='<p style="color:#bd3045">Order not found. Check your order number and phone number.</p>';return;}const o=data.order;box.innerHTML=`<div class="tracking-card"><h3 style="color:#39276f">Order Found</h3><p><b>Order Number:</b> ${escapeHTML(o.id)}</p><p><b>Customer:</b> ${escapeHTML(o.customer_name||"Customer")}</p><p><b>Total:</b> ₦${Number(o.total||0).toLocaleString("en-NG")}</p><p><b>Payment Status:</b> ${escapeHTML(o.payment_status||"Pending")}</p><p><b>Order Status:</b> <strong style="color:#16865b">${escapeHTML(o.order_status||"New")}</strong></p><p><b>Date:</b> ${o.created_at?new Date(o.created_at).toLocaleString():"Not available"}</p></div>`;}catch(e){console.error(e);box.innerHTML='<p style="color:#bd3045">Order tracking is not set up yet or is temporarily unavailable. Please try again later.</p>';}}
-supabaseClient.auth.getSession().then(({data,error})=>{if(error)console.error(error);if(data?.session){currentAdmin=data.session.user;document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminWorkspace").classList.remove("hidden");renderAdminProducts();loadAdminOrders();}});
-updateCart();loadProducts();
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let products=[],cart=[],selectedCategory="All",currentAdmin=null;
+let currentReceiptOrderId="",currentReceiptWhatsAppUrl="";
+
+const productImages={
+"Dodo Skin Gold":"20260921_115408.jpg",
+"Wig Stand":"20260921_115710.jpg",
+"Whitening Cream":"20260921_115803.jpg",
+"Charcoal Whitening Teeth":"20260921_115527.jpg",
+"Body Mix Perfume":"20260921_115746.jpg",
+"Eyebrows Sharpener":"20260921_115455.jpg",
+"Pipe Cleaner":"20260921_115557.jpg",
+"Dish Washer Powder":"20260921_115725.jpg",
+"Children Shoes":"IMG-20260708-WA0104.jpg",
+"Gold Angel Perfume":"20260921_115754.jpg",
+"Dermaliss White Lotion":"20260921_115742.jpg",
+"Dr Paris Cream":"20260901_143051.jpg",
+"SP Toothpaste":"20260921_115546.jpg",
+"Rechargeable Chopper":"20260921_115624.jpg",
+"Hand Cream":"20260921_115518.jpg",
+"Thrift Clothes":"1688_image_share_9c8e4f0d5a9bfe7edbdb4a79ed4ce007.jpg",
+"Sulphur Active Hair Cream":"20260921_115432.jpg",
+"Magic Black Hair Cream":"20260921_115839.jpg",
+"Vitamin C Cream":"20260901_143158.jpg",
+"Pearl Cream":"20260901_143019.jpg",
+"Yellow Pawpaw Cream":"20260901_143137.jpg",
+"Asantee Body Cream Gold":"20260901_143214.jpg",
+"Knife Sharpener":"20260921_115631.jpg",
+"Aloe Vera Cream":"20260921_115736.jpg",
+"Dental Oral Care Kits":"20260921_115703.jpg",
+"Mosquito Shocker":"20260921_115607.jpg",
+"Vivon Cocoa Shea Butter":"20260901_143149.jpg",
+"P. Clinic":"20260901_142937.jpg",
+"Vivon Kiddies":"20260901_143125.jpg",
+"Dodo Black Soap":"20260901_143254.jpg",
+"Kiddies Shoes":"IMG-20260913-WA0013.jpg"
+};
+
+function escapeHTML(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function prepareOptions(p){
+if(p.options&&typeof p.options==="object"&&Object.keys(p.options).length)return p.options;
+if(p.name==="Children Shoes")return{
+size:{type:"select",label:"Size",values:["29","30"]},
+colour:{type:"text",label:"Colour"}
+};
+if(["Thrift Clothes","Kiddies Shoes"].includes(p.name))return{
+size:{type:"text",label:"Size"},
+colour:{type:"text",label:"Colour"}
+};
+return{};
+}
+
+function getStockValue(r){
+return r.stock==null||r.stock===""?null:Number(r.stock);
+}
+
+async function loadProducts(){
+const s=document.getElementById("loadStatus");
+s.textContent="Loading products...";
+try{
+const{data,error}=await supabaseClient.from("products")
+.select("id,name,price,category,image_url,options,stock")
+.order("created_at",{ascending:false});
+if(error)throw error;
+products=(data||[]).map(r=>({
+id:r.id,name:r.name,price:Number(r.price),category:r.category,
+image:r.image_url||productImages[r.name]||"",
+options:prepareOptions(r),stock:getStockValue(r)
+}));
+s.textContent=products.length?`${products.length} products available`:"No products have been added yet.";
+displayProducts();
+updateCart();
+if(currentAdmin)renderAdminProducts();
+}catch(e){
+console.error(e);
+s.textContent="Products could not be loaded: "+e.message;
+}
+}
+
+function createOptions(p,i){
+let h="";
+for(const k of Object.keys(p.options||{})){
+const o=p.options[k],label=o.label||k,id=`option-${i}-${k}`;
+h+=`<div class="option-group"><label>${escapeHTML(label)}</label>`;
+if(o.type==="select"&&Array.isArray(o.values)){
+h+=`<select id="${escapeHTML(id)}"><option value="">Select ${escapeHTML(label)}</option>${o.values.map(v=>`<option>${escapeHTML(v)}</option>`).join("")}</select>`;
+}else{
+h+=`<input id="${escapeHTML(id)}" placeholder="${escapeHTML(o.placeholder||"Enter "+label)}">`;
+}
+h+="</div>";
+}
+return h?`<div class="product-options">${h}</div>`:"";
+}
+
+function getProductOptions(i){
+const p=products[i],o={};
+for(const k of Object.keys(p.options||{})){
+const v=document.getElementById(`option-${i}-${k}`)?.value.trim();
+if(!v){alert("Please enter/select "+(p.options[k].label||k));return null;}
+o[k]=v;
+}
+return o;
+}
+
+function stockStatus(p){
+if(p.stock===null)return'<div class="stock-status unset">Stock availability on request</div>';
+if(p.stock<=0)return'<div class="stock-status out">Out of stock</div>';
+if(p.stock<=5)return`<div class="stock-status low">Only ${p.stock} left — low stock</div>`;
+return'<div class="stock-status">In stock</div>';
+}
+
+function displayProducts(list=products){
+const c=document.getElementById("products"),n=document.getElementById("noResults");
+c.innerHTML="";
+n.style.display=list.length?"none":"block";
+list.forEach(p=>{
+const i=products.indexOf(p),d=document.createElement("div"),sold=p.stock!==null&&p.stock<=0;
+d.className="product";
+d.innerHTML=`
+${p.image?`<img src="${escapeHTML(p.image)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:""}
+<div class="no-image" ${p.image?'style="display:none"':""}>📷 Image unavailable</div>
+<div class="product-info">
+<h3>${escapeHTML(p.name)}</h3>
+<span class="category-label">${escapeHTML(p.category)}</span>
+<div class="price">₦${p.price.toLocaleString("en-NG")}</div>
+${stockStatus(p)}
+${createOptions(p,i)}
+<div class="product-buttons">
+<button class="add-btn" onclick="addToCart(${i})" ${sold?"disabled":""}>🛒 Add</button>
+<button class="buy-btn" onclick="buyNow(${i})" ${sold?"disabled":""}>Buy Now</button>
+</div></div>`;
+c.appendChild(d);
+});
+}
+
+function filterProducts(){
+const q=document.getElementById("searchInput").value.toLowerCase().trim();
+displayProducts(products.filter(p=>p.name.toLowerCase().includes(q)&&(selectedCategory==="All"||p.category===selectedCategory)));
+}
+
+function selectCategory(cat,b){
+selectedCategory=cat;
+document.querySelectorAll(".category-btn").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+filterProducts();
+}
+
+function addToCart(i){
+const p=products[i];
+if(!p||p.stock!==null&&p.stock<=0){alert("This product is out of stock.");return;}
+const options=getProductOptions(i);
+if(options===null)return;
+const found=cart.find(x=>x.index===i&&JSON.stringify(x.options)===JSON.stringify(options));
+const qty=(found?.quantity||0)+1;
+if(p.stock!==null&&qty>p.stock){alert("Only "+p.stock+" available.");return;}
+if(found)found.quantity++;
+else cart.push({index:i,quantity:1,options});
+updateCart();
+}
+
+function buyNow(i){
+const n=cart.reduce((s,x)=>s+x.quantity,0);
+addToCart(i);
+if(cart.reduce((s,x)=>s+x.quantity,0)>n)openCart();
+}
+
+function formatOptions(o){
+return o&&Object.keys(o).length?'<div class="selected-options">'+Object.entries(o).map(([k,v])=>`<div>${escapeHTML(k)}: ${escapeHTML(v)}</div>`).join("")+"</div>":"";
+}
+
+function optionsForMessage(o){
+return o&&Object.keys(o).length?Object.entries(o).map(([k,v])=>` | ${k}: ${v}`).join(""):"";
+}
+
+function getCartTotal(){
+return cart.reduce((s,x)=>s+(products[x.index]?.price||0)*x.quantity,0);
+}
+
+function updateCart(){
+const c=document.getElementById("cartItems");
+c.innerHTML=cart.length?"":'<p style="text-align:center;padding:25px">Your cart is empty.</p>';
+let count=0;
+cart.forEach((x,i)=>{
+const p=products[x.index];
+if(!p)return;
+count+=x.quantity;
+const d=document.createElement("div");
+d.className="cart-item";
+d.innerHTML=`
+<h4>${escapeHTML(p.name)}</h4>
+<p>₦${p.price.toLocaleString("en-NG")} each</p>
+${formatOptions(x.options)}
+<div class="cart-controls">
+<button onclick="changeQuantity(${i},-1)">−</button>
+${x.quantity}
+<button onclick="changeQuantity(${i},1)">+</button>
+<button class="remove-btn" onclick="removeFromCart(${i})">Remove</button>
+</div>
+<p><strong>₦${(p.price*x.quantity).toLocaleString("en-NG")}</strong></p>`;
+c.appendChild(d);
+});
+document.getElementById("cartCount").textContent=count;
+document.getElementById("cartTotal").textContent=getCartTotal().toLocaleString("en-NG");
+}
+
+function changeQuantity(i,n){
+const x=cart[i],p=products[x.index];
+if(n>0&&p.stock!==null&&x.quantity+n>p.stock){alert("Stock limit reached.");return;}
+x.quantity+=n;
+if(x.quantity<=0)cart.splice(i,1);
+updateCart();
+}
+
+function removeFromCart(i){cart.splice(i,1);updateCart();}
+function openCart(){document.getElementById("cartPanel").classList.add("open");}
+function closeCart(){document.getElementById("cartPanel").classList.remove("open");}
+
+function checkCartStock(){
+for(const x of cart){
+const p=products[x.index];
+if(!p||p.stock!==null&&x.quantity>p.stock){
+alert("Please check stock for "+(p?.name||"an item"));
+return false;
+}
+}
+return true;
+}
+
+function getCustomerDetails(emailRequired=false){
+const d={
+name:document.getElementById("customerName").value.trim(),
+phone:document.getElementById("customerPhone").value.trim(),
+email:document.getElementById("customerEmail").value.trim(),
+address:document.getElementById("customerAddress").value.trim()
+};
+if(!cart.length){alert("Your cart is empty.");return null;}
+if(!d.name||!d.phone||!d.address||emailRequired&&!d.email){
+alert("Please enter your name, phone number"+(emailRequired?", email":"")+" and delivery address.");
+return null;
+}
+if(emailRequired&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){
+alert("Enter a valid email address.");return null;
+}
+return d;
+}
+
+function orderItems(){
+return cart.map(x=>{
+const p=products[x.index];
+return{
+product_id:p.id,name:p.name,price:p.price,
+quantity:x.quantity,options:x.options||{},
+line_total:p.price*x.quantity
+};
+});
+}
+
+function buildOrderText(){
+return cart.map(x=>{
+const p=products[x.index];
+return`• ${p.name}${optionsForMessage(x.options)} x${x.quantity} = ₦${(p.price*x.quantity).toLocaleString("en-NG")}\n`;
+}).join("");
+}
+
+async function saveOrder(d,method,status,reference=""){
+if(!d?.name||!d.phone||!d.address)throw Error("Customer name, phone and address are required.");
+const record={
+customer_phone:d.phone,
+delivery_address:d.address,
+items:{
+customer:{name:d.name,phone:d.phone,email:d.email||""},
+products:orderItems()
+},
+total:getCartTotal(),
+payment_method:method,
+payment_status:status,
+order_status:"New",
+paystack_reference:reference||null
+};
+const{data,error}=await supabaseClient.from("orders").insert(record).select().single();
+if(error)throw error;
+return data;
+}
+
+/* NEW: SHOW ORDER NUMBER AND COPY BUTTON */
+function showOrderReceipt(orderId,whatsappUrl){
+currentReceiptOrderId=String(orderId);
+currentReceiptWhatsAppUrl=whatsappUrl||"";
+document.getElementById("receiptOrderNumber").textContent=currentReceiptOrderId;
+document.getElementById("copyStatus").textContent="";
+document.getElementById("receiptOverlay").classList.add("open");
+document.getElementById("receiptWhatsAppButton").style.display=whatsappUrl?"block":"none";
+}
+
+async function copyOrderNumber(){
+if(!currentReceiptOrderId)return;
+const status=document.getElementById("copyStatus");
+try{
+if(navigator.clipboard&&window.isSecureContext){
+await navigator.clipboard.writeText(currentReceiptOrderId);
+}else{
+const area=document.createElement("textarea");
+area.value=currentReceiptOrderId;
+area.style.position="fixed";
+area.style.left="-9999px";
+document.body.appendChild(area);
+area.focus();
+area.select();
+const copied=document.execCommand("copy");
+area.remove();
+if(!copied)throw Error("Copy was not successful");
+}
+status.textContent="✓ Order number copied successfully!";
+}catch(e){
+status.textContent="Please press and hold the order number above to copy it.";
+}
+}
+
+function sendReceiptWhatsApp(){
+if(!currentReceiptWhatsAppUrl)return;
+window.open(currentReceiptWhatsAppUrl,"_blank");
+}
+
+function closeReceipt(){
+document.getElementById("receiptOverlay").classList.remove("open");
+}
+
+/* WHATSAPP CHECKOUT: SAVE FIRST, THEN SHOW RECEIPT */
+async function checkoutWhatsApp(){
+const d=getCustomerDetails();
+if(!d||!checkCartStock())return;
+
+const btn=document.querySelector(".whatsapp-btn");
+if(btn){btn.disabled=true;btn.textContent="Saving order...";}
+
+try{
+const saved=await saveOrder(d,"WhatsApp","Awaiting confirmation");
+const orderId=saved.id;
+
+const msg=`Hello Erin Enterprises!
+
+NEW ORDER
+
+Order Number: ${orderId}
+
+Customer Name: ${d.name}
+Phone: ${d.phone}
+Delivery Address: ${d.address}
+
+ORDER ITEMS:
+${buildOrderText()}
+TOTAL: ₦${getCartTotal().toLocaleString("en-NG")}
+
+I have submitted this order on the website. Please confirm.`;
+
+const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
+
+closeCart();
+showOrderReceipt(orderId,url);
+
+}catch(e){
+console.error(e);
+alert("Could not save your order: "+e.message);
+}finally{
+if(btn){btn.disabled=false;btn.textContent="💬 Order via WhatsApp";}
+}
+}
+
+/* PAYSTACK CHECKOUT */
+function payWithPaystack(){
+const d=getCustomerDetails(true);
+if(!d||!checkCartStock())return;
+if(!window.PaystackPop){alert("Paystack could not load.");return;}
+
+const total=getCartTotal();
+if(total<=0){alert("Invalid order total.");return;}
+
+new PaystackPop().newTransaction({
+key:PAYSTACK_PUBLIC_KEY,
+email:d.email,
+amount:total*100,
+currency:"NGN",
+firstName:d.name,
+phone:d.phone,
+metadata:{
+customer_name:d.name,
+customer_phone:d.phone,
+delivery_address:d.address,
+order_total:total,
+store:"Erin Enterprises",
+order_items:buildOrderText()
+},
+onSuccess:async t=>{
+try{
+const saved=await saveOrder(d,"Paystack","Awaiting verification",t.reference);
+const orderId=saved.id;
+
+const msg=`Hello Erin Enterprises!
+
+PAYSTACK PAYMENT — PLEASE VERIFY
+
+Order Number: ${orderId}
+Customer: ${d.name}
+Phone: ${d.phone}
+Delivery: ${d.address}
+
+${buildOrderText()}
+Total: ₦${total.toLocaleString("en-NG")}
+Paystack Reference: ${t.reference}
+
+Please verify payment before dispatch.`;
+
+const url=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+closeCart();
+showOrderReceipt(orderId,url);
+
+}catch(e){
+alert("Payment callback received but order saving failed. Keep Paystack reference "+t.reference+". Error: "+e.message);
+}
+},
+onCancel:()=>alert("Payment was cancelled. No order was saved."),
+onError:e=>{
+console.error(e);
+alert("Payment could not be completed. Please try again.");
+}
+});
+}
+
+function openAdmin(){document.getElementById("adminOverlay").classList.add("open");}
+function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");}
+
+async function adminLogin(){
+const email=document.getElementById("adminEmail").value.trim();
+const password=document.getElementById("adminPassword").value;
+const s=document.getElementById("adminLoginStatus");
+s.textContent="Signing in...";
+const{data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+if(error){s.textContent="Login failed: "+error.message;return;}
+currentAdmin=data.user;
+document.getElementById("adminLogin").classList.add("hidden");
+document.getElementById("adminWorkspace").classList.remove("hidden");
+await renderAdminProducts();
+await loadAdminOrders();
+}
+
+async function adminLogout(){
+await supabaseClient.auth.signOut();
+currentAdmin=null;
+document.getElementById("adminWorkspace").classList.add("hidden");
+document.getElementById("adminLogin").classList.remove("hidden");
+document.getElementById("adminPassword").value="";
+document.getElementById("adminOrders").textContent="Sign in to view orders.";
+}
+
+function resetProductForm(){
+document.getElementById("editProductId").value="";
+document.getElementById("adminProductName").value="";
+document.getElementById("adminProductPrice").value="";
+document.getElementById("adminProductCategory").value="Beauty";
+document.getElementById("adminProductStock").value="";
+document.getElementById("adminProductImage").value="";
+document.getElementById("adminProductOptions").value="{}";
+document.getElementById("productFormHeading").textContent="Add a new product";
+}
+
+async function saveProduct(){
+if(!currentAdmin){alert("Sign in first.");return;}
+const id=document.getElementById("editProductId").value;
+const name=document.getElementById("adminProductName").value.trim();
+const price=Number(document.getElementById("adminProductPrice").value);
+const category=document.getElementById("adminProductCategory").value;
+const file=document.getElementById("adminProductImage").files[0];
+
+if(!name||!Number.isInteger(price)||price<=0){
+alert("Enter product name and valid price.");return;
+}
+
+let options;
+try{
+options=JSON.parse(document.getElementById("adminProductOptions").value||"{}");
+if(!options||Array.isArray(options)||typeof options!=="object")throw Error();
+}catch{
+alert("Options must be valid JSON.");return;
+}
+
+try{
+let imageUrl=id?(products.find(p=>p.id===id)?.image||""):"";
+if(file){
+const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const{error}=await supabaseClient.storage.from(STORAGE_BUCKET).upload(path,file);
+if(error)throw error;
+imageUrl=supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+const st=document.getElementById("adminProductStock").value.trim();
+const stock=st===""?null:Number(st);
+if(stock!==null&&(!Number.isInteger(stock)||stock<0)){
+throw Error("Stock must be zero or a positive whole number.");
+}
+const record={name,price,category,image_url:imageUrl,options,stock};
+const res=id?
+await supabaseClient.from("products").update(record).eq("id",id):
+await supabaseClient.from("products").insert(record);
+if(res.error)throw res.error;
+alert("Product saved successfully.");
+resetProductForm();
+await loadProducts();
+await renderAdminProducts();
+}catch(e){
+alert("Could not save product: "+e.message);
+}
+}
+
+async function renderAdminProducts(){
+if(!currentAdmin)return;
+const box=document.getElementById("adminProductList");
+box.textContent="Loading products...";
+const{data,error}=await supabaseClient.from("products")
+.select("id,name,price,category,image_url,options,stock")
+.order("created_at",{ascending:false});
+if(error){box.textContent=error.message;return;}
+box.innerHTML="";
+(data||[]).forEach(p=>{
+const s=getStockValue(p);
+const label=s===null?"Not set":s===0?"OUT OF STOCK":s<=5?`${s} — LOW STOCK`:`${s} — In stock`;
+const d=document.createElement("div");
+d.className="admin-row";
+d.innerHTML=`
+${p.image_url?`<img src="${escapeHTML(p.image_url)}">`:"📷"}
+<div class="admin-row-info">
+<strong>${escapeHTML(p.name)}</strong>
+₦${Number(p.price).toLocaleString("en-NG")} · ${escapeHTML(p.category)} · Stock: ${label}
+</div>
+<button class="admin-button" onclick="editProduct('${p.id}')">Edit</button>
+<button class="admin-button danger" onclick="deleteProduct('${p.id}')">Delete</button>`;
+box.appendChild(d);
+});
+}
+
+function editProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return alert("Refresh and try again.");
+document.getElementById("editProductId").value=p.id;
+document.getElementById("adminProductName").value=p.name;
+document.getElementById("adminProductPrice").value=p.price;
+document.getElementById("adminProductCategory").value=p.category;
+document.getElementById("adminProductStock").value=p.stock??"";
+document.getElementById("adminProductOptions").value=JSON.stringify(p.options||{},null,2);
+document.getElementById("adminProductImage").value="";
+document.getElementById("productFormHeading").textContent="Edit product";
+document.querySelector(".admin-panel").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteProduct(id){
+if(!currentAdmin||!confirm("Delete this product?"))return;
+const{error}=await supabaseClient.from("products").delete().eq("id",id);
+if(error)return alert(error.message);
+await loadProducts();
+await renderAdminProducts();
+}
+
+function customerFromItems(items){
+return items&&typeof items==="object"&&!Array.isArray(items)?items.customer||{}:{};
+}
+
+function productsFromItems(items){
+return Array.isArray(items)?items:items&&Array.isArray(items.products)?items.products:[];
+}
+
+async function loadAdminOrders(){
+if(!currentAdmin)return;
+const box=document.getElementById("adminOrders");
+box.textContent="Loading orders...";
+const{data,error}=await supabaseClient.from("orders")
+.select("id,delivery_address,items,total,payment_method,payment_status,order_status,paystack_reference,created_at")
+.order("created_at",{ascending:false});
+if(error){box.textContent="Could not load orders: "+error.message;return;}
+if(!data?.length){box.textContent="No customer orders yet.";return;}
+box.innerHTML="";
+data.forEach(o=>{
+const c=customerFromItems(o.items);
+const items=productsFromItems(o.items);
+const d=document.createElement("div");
+d.className="order-card";
+d.innerHTML=`
+<h4>Order ${escapeHTML(o.id)}</h4>
+<p><b>Customer:</b> ${escapeHTML(c.name||"Not recorded")}</p>
+<p><b>Phone:</b> ${escapeHTML(c.phone||o.customer_phone||"Not recorded")}</p>
+<p><b>Delivery:</b> ${escapeHTML(o.delivery_address||"")}</p>
+<p><b>Items:</b> ${items.map(x=>`${escapeHTML(x.name)} × ${Number(x.quantity||1)}`).join(", ")}</p>
+<p><b>Total:</b> ₦${Number(o.total||0).toLocaleString("en-NG")}</p>
+<p><b>Payment:</b> ${escapeHTML(o.payment_status||"Pending")} (${escapeHTML(o.payment_method||"")})</p>
+<p><b>Order status:</b> ${escapeHTML(o.order_status||"New")}</p>
+<p><b>Paystack reference:</b> ${escapeHTML(o.paystack_reference||"—")}</p>
+<p><b>Date:</b> ${o.created_at?new Date(o.created_at).toLocaleString():""}</p>`;
+box.appendChild(d);
+});
+}
+
+/* CUSTOMER ORDER TRACKING */
+async function trackMyOrder(){
+const id=document.getElementById("trackingOrderId").value.trim();
+const phone=document.getElementById("trackingPhone").value.trim();
+const box=document.getElementById("trackingResult");
+
+if(!id||!phone){
+box.innerHTML='<p style="color:#bd3045">Please enter both your order number and phone number.</p>';
+return;
+}
+
+box.innerHTML="<p>Checking your order...</p>";
+
+try{
+const{data,error}=await supabaseClient.rpc("track_customer_order",{
+p_order_id:id,
+p_phone:phone
+});
+if(error)throw error;
+
+if(!data||!data.found){
+box.innerHTML='<p style="color:#bd3045">Order not found. Check your order number and phone number.</p>';
+return;
+}
+
+const o=data.order;
+box.innerHTML=`
+<div class="tracking-card">
+<h3 style="color:#39276f">Order Found</h3>
+<p><b>Order Number:</b> ${escapeHTML(o.id)}</p>
+<p><b>Customer:</b> ${escapeHTML(o.customer_name||"Customer")}</p>
+<p><b>Total:</b> ₦${Number(o.total||0).toLocaleString("en-NG")}</p>
+<p><b>Payment Status:</b> ${escapeHTML(o.payment_status||"Pending")}</p>
+<p><b>Order Status:</b> <strong style="color:#16865b">${escapeHTML(o.order_status||"New")}</strong></p>
+<p><b>Date:</b> ${o.created_at?new Date(o.created_at).toLocaleString():"Not available"}</p>
+</div>`;
+}catch(e){
+console.error(e);
+box.innerHTML='<p style="color:#bd3045">Order tracking is not set up yet or is temporarily unavailable. Please try again later.</p>';
+}
+}
+
+supabaseClient.auth.getSession().then(({data,error})=>{
+if(error)console.error(error);
+if(data?.session){
+currentAdmin=data.session.user;
+document.getElementById("adminLogin").classList.add("hidden");
+document.getElementById("adminWorkspace").classList.remove("hidden");
+renderAdminProducts();
+loadAdminOrders();
+}
+});
+
+updateCart();
+loadProducts();
 </script>
-</body></html>
+</body>
+</html>
