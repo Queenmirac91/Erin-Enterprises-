@@ -176,8 +176,10 @@ async function saveOrder(details,paymentMethod,paymentStatus,reference=""){
 }
 
 
+
 async function checkoutWhatsApp() {
   const d = getCustomerDetails();
+
   if (!d || !checkCartStock()) return;
 
   const btn = document.querySelector(".whatsapp-btn");
@@ -196,40 +198,40 @@ TOTAL: ₦${getCartTotal().toLocaleString("en-NG")}
 
 I have submitted this order on the website. Please confirm.`;
 
-  // Open WhatsApp immediately while the button click is active.
-  // This prevents Android browsers from blocking the new tab.
-  const whatsappWindow = window.open("about:blank", "_blank");
+  const whatsappURL =
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(msg);
 
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "Saving order...";
+    btn.textContent = "Processing order...";
   }
+
+  // Open the REAL WhatsApp link immediately.
+  // Do not open an about:blank page.
+  const whatsappWindow = window.open(whatsappURL, "_blank");
 
   try {
     await saveOrder(d, "WhatsApp", "Awaiting confirmation");
 
-    const whatsappURL =
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-
-    if (whatsappWindow && !whatsappWindow.closed) {
-      whatsappWindow.location.href = whatsappURL;
+    if (whatsappWindow) {
+      alert("Your order has been saved. Please send the WhatsApp message.");
     } else {
-      window.location.href = whatsappURL;
+      // Fallback when the browser blocks a new tab.
+      window.location.assign(whatsappURL);
     }
-
-    alert("Your order has been saved. Please send the WhatsApp message to complete your order.");
 
   } catch (e) {
-    console.error("WhatsApp order error:", e);
-
-    if (whatsappWindow && !whatsappWindow.closed) {
-      whatsappWindow.close();
-    }
+    console.error("Order saving error:", e);
 
     alert(
-      "Your order could not be saved: " + e.message +
-      ". Please contact Erin Enterprises on WhatsApp."
+      "WhatsApp is opening, but the website could not save your order: " +
+      e.message
     );
+
+    if (!whatsappWindow) {
+      window.location.assign(whatsappURL);
+    }
 
   } finally {
     if (btn) {
@@ -238,6 +240,7 @@ I have submitted this order on the website. Please confirm.`;
     }
   }
 }
+
 
 function payWithPaystack(){const d=getCustomerDetails(true);if(!d||!checkCartStock())return;if(!window.PaystackPop){alert("Paystack could not load. Check your internet connection.");return;}
 const total=getCartTotal();if(!Number.isFinite(total)||total<=0){alert("The order total is invalid.");return;}const popup=new PaystackPop();
