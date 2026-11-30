@@ -451,9 +451,21 @@ setTimeout(()=>button.disabled=false,600);
 }
 
 function buyNow(i){
-const n=cart.reduce((s,x)=>s+x.quantity,0);
-addToCart(i);
-if(cart.reduce((s,x)=>s+x.quantity,0)>n)openCart();
+  const p=products[i];
+  if(!p)return;
+
+  const options=getProductOptions(i);
+  if(options===null)return;
+
+  const found=cart.find(
+    x=>x.index===i&&JSON.stringify(x.options)===JSON.stringify(options)
+  );
+
+  if(!found){
+    addToCart(i);
+  }
+
+  openCart();
 }
 
 function formatOptions(o){
