@@ -75,8 +75,6 @@ footer p{margin:7px}footer a{color:#ffd78a}
 .hidden{display:none!important}
 #trackingResult{max-width:500px;margin:15px auto 0;text-align:left}
 .tracking-card{background:white;padding:15px;border-radius:10px;border:1px solid #ddd;line-height:1.8;overflow-wrap:anywhere}
-
-/* NEW ORDER CONFIRMATION AND COPY BUTTON */
 .receipt-overlay{display:none;position:fixed;inset:0;background:#140d2ad9;z-index:100;align-items:center;justify-content:center;padding:15px}
 .receipt-overlay.open{display:flex}
 .receipt-card{background:white;width:100%;max-width:440px;padding:25px;border-radius:16px;text-align:center;box-shadow:0 10px 35px #0004}
@@ -84,7 +82,7 @@ footer p{margin:7px}footer a{color:#ffd78a}
 .receipt-card h2{color:var(--dark);margin-bottom:10px}
 .receipt-card p{line-height:1.6;margin:8px 0}
 .order-number-box{background:#f3effb;border:2px dashed var(--purple);border-radius:10px;padding:15px;margin:18px 0;overflow-wrap:anywhere}
-.order-number-box strong{display:block;color:var(--dark);font-size:17px;margin-top:7px}
+.order-number-box strong{display:block;color:var(--dark);font-size:17px;margin-top:7px;user-select:all}
 .copy-order-btn,.send-order-btn,.receipt-close-btn{width:100%;padding:14px;border:0;border-radius:8px;color:white;font-weight:bold;font-size:15px;margin-top:10px}
 .copy-order-btn{background:var(--dark)}
 .send-order-btn{background:#20b963}
@@ -167,7 +165,6 @@ footer p{margin:7px}footer a{color:#ffd78a}
 <p style="font-size:12px;color:#777">For paid orders, verify the transaction reference in Paystack before dispatch.</p>
 </div>
 
-<!-- ORDER CONFIRMATION WINDOW -->
 <div class="receipt-overlay" id="receiptOverlay">
 <div class="receipt-card">
 <div class="receipt-check">✓</div>
@@ -387,7 +384,7 @@ ${p.image?`<img src="${escapeHTML(p.image)}" onerror="this.style.display='none';
 ${stockStatus(p)}
 ${createOptions(p,i)}
 <div class="product-buttons">
-<button class="add-btn" onclick="addToCart(${i})" ${sold?"disabled":""}>🛒 Add</button>
+<button class="add-btn" onclick="addToCart(${i},this)" ${sold?"disabled":""}>🛒 Add</button>
 <button class="buy-btn" onclick="buyNow(${i})" ${sold?"disabled":""}>Buy Now</button>
 </div></div>`;
 c.appendChild(d);
@@ -409,50 +406,49 @@ filterProducts();
 const recentAddClicks = new Map();
 
 function addToCart(i,button){
-  const p = products[i];
+const p=products[i];
 
-  if(!p || (p.stock !== null && p.stock <= 0)){
-    alert("This product is out of stock.");
-    return;
-  }
+if(!p||(p.stock!==null&&p.stock<=0)){
+alert("This product is out of stock.");
+return;
+}
 
-  const options = getProductOptions(i);
-  if(options === null) return;
+const options=getProductOptions(i);
+if(options===null)return;
 
-  const key = i + "-" + JSON.stringify(options);
-  const now = Date.now();
+const key=i+"-"+JSON.stringify(options);
+const now=Date.now();
 
-  if(recentAddClicks.has(key) && now - recentAddClicks.get(key) < 600){
-    return;
-  }
+if(recentAddClicks.has(key)&&now-recentAddClicks.get(key)<600){
+return;
+}
 
-  recentAddClicks.set(key,now);
+recentAddClicks.set(key,now);
 
-  const found = cart.find(
-    x => x.index === i &&
-    JSON.stringify(x.options) === JSON.stringify(options)
-  );
+const found=cart.find(
+x=>x.index===i&&JSON.stringify(x.options)===JSON.stringify(options)
+);
 
-  const qty = (found?.quantity || 0) + 1;
+const qty=(found?.quantity||0)+1;
 
-  if(p.stock !== null && qty > p.stock){
-    alert("Only " + p.stock + " available.");
-    return;
-  }
+if(p.stock!==null&&qty>p.stock){
+alert("Only "+p.stock+" available.");
+return;
+}
 
-  if(found){
-    found.quantity++;
-  }else{
-    cart.push({index:i,quantity:1,options});
-  }
+if(found){
+found.quantity++;
+}else{
+cart.push({index:i,quantity:1,options});
+}
 
-  updateCart();
+updateCart();
 
-  if(button){
-    button.disabled = true;
-    setTimeout(() => button.disabled = false,600);
-  }
-            }
+if(button){
+button.disabled=true;
+setTimeout(()=>button.disabled=false,600);
+}
+}
 
 function buyNow(i){
 const n=cart.reduce((s,x)=>s+x.quantity,0);
@@ -558,43 +554,41 @@ return`• ${p.name}${optionsForMessage(x.options)} x${x.quantity} = ₦${(p.pri
 }).join("");
 }
 
+/* CORRECTED: ONE saveOrder FUNCTION ONLY */
 async function saveOrder(d,method,status,reference=""){
-async function saveOrder(d,method,status,reference=""){
-  if(!d?.name||!d.phone||!d.address){
-    throw Error("Customer name, phone and address are required.");
-  }
+if(!d?.name||!d.phone||!d.address){
+throw Error("Customer name, phone and address are required.");
+}
 
-  const orderId = crypto.randomUUID();
+const orderId=crypto.randomUUID();
 
-  const record = {
-    id: orderId,
-    customer_phone: d.phone,
-    delivery_address: d.address,
-    items: {
-      customer: {
-        name: d.name,
-        phone: d.phone,
-        email: d.email || ""
-      },
-      products: orderItems()
-    },
-    total: getCartTotal(),
-    payment_method: method,
-    payment_status: status,
-    order_status: "New",
-    paystack_reference: reference || null
-  };
+const record={
+id:orderId,
+customer_phone:d.phone,
+delivery_address:d.address,
+items:{
+customer:{
+name:d.name,
+phone:d.phone,
+email:d.email||""
+},
+products:orderItems()
+},
+total:getCartTotal(),
+payment_method:method,
+payment_status:status,
+order_status:"New",
+paystack_reference:reference||null
+};
 
-  const { error } = await supabaseClient
-    .from("orders")
-    .insert(record);
+const{error}=await supabaseClient.from("orders").insert(record);
 
-  if(error) throw error;
+if(error)throw error;
 
-  return { id: orderId };
-  }
+return{id:orderId};
+}
 
-/* NEW: SHOW ORDER NUMBER AND COPY BUTTON */
+/* ORDER NUMBER AND COPY BUTTON */
 function showOrderReceipt(orderId,whatsappUrl){
 currentReceiptOrderId=String(orderId);
 currentReceiptWhatsAppUrl=whatsappUrl||"";
@@ -637,7 +631,7 @@ function closeReceipt(){
 document.getElementById("receiptOverlay").classList.remove("open");
 }
 
-/* WHATSAPP CHECKOUT: SAVE FIRST, THEN SHOW RECEIPT */
+/* WHATSAPP: SAVE ORDER, SHOW ORDER NUMBER, THEN CUSTOMER CHOOSES TO SEND */
 async function checkoutWhatsApp(){
 const d=getCustomerDetails();
 if(!d||!checkCartStock())return;
