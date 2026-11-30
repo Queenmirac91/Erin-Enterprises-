@@ -158,10 +158,16 @@ async function saveOrder(details,paymentMethod,paymentStatus,reference=""){
   if(!details||!details.name||!details.phone||!details.address){
     throw new Error("Customer name, phone number and delivery address are required.");
   }
+
   const record={
+    customer_phone:details.phone,
     delivery_address:details.address,
     items:{
-      customer:{name:details.name,phone:details.phone,email:details.email||""},
+      customer:{
+        name:details.name,
+        phone:details.phone,
+        email:details.email||""
+      },
       products:orderItems()
     },
     total:getCartTotal(),
@@ -170,8 +176,18 @@ async function saveOrder(details,paymentMethod,paymentStatus,reference=""){
     order_status:"New",
     paystack_reference:reference||null
   };
-  const {data,error}=await supabaseClient.from("orders").insert(record).select().single();
-  if(error){console.error("Order saving error:",error);throw error;}
+
+  const {data,error}=await supabaseClient
+    .from("orders")
+    .insert(record)
+    .select()
+    .single();
+
+  if(error){
+    console.error("Order saving error:",error);
+    throw error;
+  }
+
   return data;
 }
 
