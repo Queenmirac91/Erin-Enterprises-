@@ -154,15 +154,15 @@ function buildOrderText(){return cart.map(x=>{const p=products[x.index];return `
 
 /* FIXED: Customer contact details are saved inside items JSON.
    Do not send customer_name as a separate column. */
+
 async function saveOrder(details,paymentMethod,paymentStatus,reference=""){
   if(!details||!details.name||!details.phone||!details.address){
     throw new Error("Customer name, phone number and delivery address are required.");
   }
 
   const record={
-    const record={
-  customer_phone: details.phone,
-  delivery_address:details.address,
+    customer_phone:details.phone,
+    delivery_address:details.address,
     items:{
       customer:{
         name:details.name,
@@ -191,6 +191,7 @@ async function saveOrder(details,paymentMethod,paymentStatus,reference=""){
 
   return data;
 }
+
 
 
 
