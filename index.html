@@ -74,6 +74,7 @@ footer p{margin:7px}footer a{color:#ffd78a}
 .admin-row-info{flex:1}.admin-row-info strong{display:block}
 .hidden{display:none!important}
 #trackingResult{max-width:500px;margin:15px auto 0;text-align:left}
+.review-panel{background:#fff;border:1px solid #e6e0ef;border-radius:12px;padding:16px;margin:12px 0;font-size:13px;line-height:1.5}.review-stars{color:#e0a000;letter-spacing:2px;font-size:17px}.review-form{background:#f7f3fb;padding:14px;border-radius:10px;margin-top:12px}.review-form input,.review-form textarea,.review-form select{width:100%;padding:11px;margin:6px 0 10px;border:1px solid #ddd;border-radius:7px;font:15px Arial}.review-item{border-top:1px solid #eee;padding:9px 0}.review-actions{display:flex;gap:8px;flex-wrap:wrap}
 .tracking-card{background:white;padding:15px;border-radius:10px;border:1px solid #ddd;line-height:1.8;overflow-wrap:anywhere}
 .receipt-overlay{display:none;position:fixed;inset:0;background:#140d2ad9;z-index:100;align-items:center;justify-content:center;padding:15px}
 .receipt-overlay.open{display:flex}
@@ -143,6 +144,17 @@ footer p{margin:7px}footer a{color:#ffd78a}
 <br>
 <button class="admin-button green" onclick="trackMyOrder()">Track My Order</button>
 <div id="trackingResult" style="margin-top:15px"></div>
+</div>
+
+<div class="admin-note" style="margin-top:25px;text-align:center">
+<h2 style="color:#39276f;margin-bottom:10px">Rate Your Purchase</h2>
+<p>Only customers with a delivered order can submit a review. Enter the same order number and phone number used when ordering.</p>
+<div class="review-form" style="max-width:520px;margin:15px auto;text-align:left">
+<label>Order number</label><input id="reviewOrderId" placeholder="Enter your order number">
+<label>Phone number used for the order</label><input id="reviewPhone" type="tel" placeholder="Enter your phone number">
+<button class="admin-button green" onclick="findReviewOrder()">Find my delivered order</button>
+<div id="reviewOrderResult" style="margin-top:12px"></div>
+</div>
 </div>
 </div>
 
@@ -229,6 +241,10 @@ footer p{margin:7px}footer a{color:#ffd78a}
 <h3>Customer Orders</h3>
 <button class="admin-button" onclick="loadAdminOrders()">Refresh orders</button>
 <div id="adminOrders" class="admin-note">Sign in to view orders.</div>
+
+<h3>Customer Reviews — Approve or Reject</h3>
+<button class="admin-button" onclick="loadAdminReviews()">Refresh reviews</button>
+<div id="adminReviews" class="admin-note">Sign in to manage reviews.</div>
 
 <h3>Your products</h3>
 <div id="adminProductList">Loading products...</div>
@@ -328,6 +344,7 @@ options:prepareOptions(r),stock:getStockValue(r)
 s.textContent=products.length?`${products.length} products available`:"No products have been added yet.";
 displayProducts();
 updateCart();
+loadApprovedReviews();
 if(currentAdmin)renderAdminProducts();
 }catch(e){
 console.error(e);
@@ -382,6 +399,7 @@ ${p.image?`<img src="${escapeHTML(p.image)}" onerror="this.style.display='none';
 <span class="category-label">${escapeHTML(p.category)}</span>
 <div class="price">₦${p.price.toLocaleString("en-NG")}</div>
 ${stockStatus(p)}
+<div class="product-reviews" id="reviews-${p.id}"><span style="color:#777;font-size:12px">Loading reviews...</span></div>
 ${createOptions(p,i)}
 <div class="product-buttons">
 <button class="add-btn" onclick="addToCart(${i},this)" ${sold?"disabled":""}>🛒 Add</button>
@@ -759,6 +777,7 @@ document.getElementById("adminLogin").classList.add("hidden");
 document.getElementById("adminWorkspace").classList.remove("hidden");
 await renderAdminProducts();
 await loadAdminOrders();
+await loadAdminReviews();
 }
 
 async function adminLogout(){
@@ -908,10 +927,123 @@ d.innerHTML=`
 <p><b>Total:</b> ₦${Number(o.total||0).toLocaleString("en-NG")}</p>
 <p><b>Payment:</b> ${escapeHTML(o.payment_status||"Pending")} (${escapeHTML(o.payment_method||"")})</p>
 <p><b>Order status:</b> ${escapeHTML(o.order_status||"New")}</p>
+<label>Update order status</label>
+<select id="order-status-${o.id}" style="width:100%;padding:9px;margin:5px 0 8px;border:1px solid #ddd;border-radius:7px">
+${["New","Processing","Shipped","Delivered","Cancelled"].map(st=>`<option value="${st}" ${(o.order_status||"New").toLowerCase()===st.toLowerCase()?"selected":""}>${st}</option>`).join("")}
+</select>
+<button class="admin-button green" onclick="updateOrderStatus('${o.id}')">Save status</button>
 <p><b>Paystack reference:</b> ${escapeHTML(o.paystack_reference||"—")}</p>
 <p><b>Date:</b> ${o.created_at?new Date(o.created_at).toLocaleString():""}</p>`;
 box.appendChild(d);
 });
+}
+
+
+/* CUSTOMER PRODUCT REVIEWS */
+let reviewableOrder=null;
+async function loadApprovedReviews(){
+  if(!products.length)return;
+  const{data,error}=await supabaseClient.from("product_reviews")
+    .select("id,product_id,customer_name,rating,review_text,created_at")
+    .eq("approved",true).order("created_at",{ascending:false});
+  if(error){console.warn("Reviews could not be loaded:",error.message);return;}
+  products.forEach(p=>{
+    const list=(data||[]).filter(r=>r.product_id===p.id);
+    const box=document.getElementById("reviews-"+p.id);
+    if(!box)return;
+    if(!list.length){box.innerHTML='<div style="font-size:12px;color:#777;margin:7px 0">No reviews yet</div>';return;}
+    const avg=list.reduce((a,r)=>a+Number(r.rating),0)/list.length;
+    box.innerHTML=`<div class="review-stars">${"★".repeat(Math.round(avg))}${"☆".repeat(5-Math.round(avg))} <span style="color:#555;font-size:12px">${avg.toFixed(1)} (${list.length} ${list.length===1?"review":"reviews"})</span></div>`+
+      list.slice(0,2).map(r=>`<div class="review-item"><div class="review-stars">${"★".repeat(Number(r.rating))}${"☆".repeat(5-Number(r.rating))}</div><b>${escapeHTML(r.customer_name||"Customer")}</b><div>${escapeHTML(r.review_text)}</div></div>`).join("");
+  });
+}
+
+async function findReviewOrder(){
+  const id=document.getElementById("reviewOrderId").value.trim();
+  const phone=document.getElementById("reviewPhone").value.trim();
+  const box=document.getElementById("reviewOrderResult");
+  reviewableOrder=null;
+  if(!id||!phone){box.innerHTML='<p style="color:#bd3045">Enter both your order number and phone number.</p>';return;}
+  box.textContent="Checking delivered order...";
+  try{
+    const{data,error}=await supabaseClient.rpc("get_reviewable_order",{p_order_id:id,p_phone:phone});
+    if(error)throw error;
+    if(!data||!data.found){box.innerHTML='<p style="color:#bd3045">We could not find a delivered order with those details. Reviews are available only after delivery.</p>';return;}
+    reviewableOrder={id,phone,products:Array.isArray(data.products)?data.products:[]};
+    if(!reviewableOrder.products.length){box.textContent="No purchased products were found for this order.";return;}
+    box.innerHTML='<h3 style="color:#39276f">Choose a product to review</h3>'+reviewableOrder.products.map((p,i)=>{
+      const pid=p.product_id||p.id||"";
+      return `<div class="review-form"><b>${escapeHTML(p.name||"Purchased product")}</b><p style="font-size:12px;color:#666">${escapeHTML(p.options?JSON.stringify(p.options):"")}</p>
+      <label>Rating</label><select id="review-rating-${i}"><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Poor</option></select>
+      <label>Your comment</label><textarea id="review-text-${i}" rows="3" placeholder="Share your experience..."></textarea>
+      <button class="admin-button green" onclick="submitCustomerReview(${i},'${escapeHTML(pid)}')">Submit review</button></div>`;
+    }).join("");
+  }catch(e){console.error(e);box.innerHTML='<p style="color:#bd3045">Could not check this order: '+escapeHTML(e.message)+'</p>';}
+}
+
+async function submitCustomerReview(index,productId){
+  if(!reviewableOrder||!productId){alert("The product could not be matched to this order. Please contact the store.");return;}
+  const rating=Number(document.getElementById("review-rating-"+index).value);
+  const review=document.getElementById("review-text-"+index).value.trim();
+  if(review.length<3){alert("Please write at least 3 characters in your review.");return;}
+  try{
+    const{data,error}=await supabaseClient.rpc("submit_product_review",{
+      p_order_id:reviewableOrder.id,p_phone:reviewableOrder.phone,
+      p_product_id:productId,p_rating:rating,p_review:review
+    });
+    if(error)throw error;
+    alert("Thank you! Your review has been submitted and will appear after admin approval.");
+    document.getElementById("review-text-"+index).value="";
+  }catch(e){
+    const msg=e.message||"Could not submit review.";
+    alert(msg.toLowerCase().includes("duplicate")||msg.toLowerCase().includes("unique")?"You have already reviewed this product for this order.":msg);
+  }
+}
+
+async function loadAdminReviews(){
+  if(!currentAdmin)return;
+  const box=document.getElementById("adminReviews");
+  box.textContent="Loading reviews...";
+  const{data,error}=await supabaseClient.from("product_reviews")
+    .select("id,product_id,customer_name,customer_phone,rating,review_text,created_at,approved")
+    .order("created_at",{ascending:false});
+  if(error){box.textContent="Could not load reviews: "+error.message;return;}
+  if(!data||!data.length){box.textContent="No customer reviews yet.";return;}
+  box.innerHTML="";
+  data.forEach(r=>{
+    const product=products.find(p=>p.id===r.product_id);
+    const d=document.createElement("div");d.className="order-card";
+    d.innerHTML=`<b>${escapeHTML(product?.name||"Product")}</b>
+      <p><b>Customer:</b> ${escapeHTML(r.customer_name||"Customer")} · ${escapeHTML(r.customer_phone||"")}</p>
+      <p class="review-stars">${"★".repeat(Number(r.rating))}${"☆".repeat(5-Number(r.rating))}</p>
+      <p>${escapeHTML(r.review_text)}</p><p><b>Status:</b> ${r.approved?"Approved":"Pending approval"}</p>
+      <div class="review-actions">${r.approved?"":`<button class="admin-button green" onclick="moderateReview('${r.id}',true)">Approve</button>`}
+      <button class="admin-button danger" onclick="moderateReview('${r.id}',false)">Reject / Delete</button></div>`;
+    box.appendChild(d);
+  });
+}
+
+async function moderateReview(id,approve){
+  if(!currentAdmin)return;
+  if(approve){
+    const{error}=await supabaseClient.from("product_reviews").update({approved:true}).eq("id",id);
+    if(error){alert("Could not approve review: "+error.message);return;}
+  }else{
+    if(!confirm("Reject and permanently delete this review?"))return;
+    const{error}=await supabaseClient.from("product_reviews").delete().eq("id",id);
+    if(error){alert("Could not delete review: "+error.message);return;}
+  }
+  await loadAdminReviews();await loadApprovedReviews();
+}
+
+async function updateOrderStatus(id){
+  if(!currentAdmin)return;
+  const status=document.getElementById("order-status-"+id)?.value;
+  if(!status)return;
+  const{error}=await supabaseClient.from("orders").update({order_status:status}).eq("id",id);
+  if(error){alert("Could not update order status: "+error.message+". Your Supabase orders update policy may need to allow your admin account to update orders.");return;}
+  alert("Order status updated to "+status+".");
+  await loadAdminOrders();
 }
 
 /* CUSTOMER ORDER TRACKING */
@@ -964,6 +1096,7 @@ document.getElementById("adminLogin").classList.add("hidden");
 document.getElementById("adminWorkspace").classList.remove("hidden");
 renderAdminProducts();
 loadAdminOrders();
+loadAdminReviews();
 }
 });
 
