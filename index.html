@@ -406,18 +406,53 @@ b.classList.add("active");
 filterProducts();
 }
 
-function addToCart(i){
-const p=products[i];
-if(!p||p.stock!==null&&p.stock<=0){alert("This product is out of stock.");return;}
-const options=getProductOptions(i);
-if(options===null)return;
-const found=cart.find(x=>x.index===i&&JSON.stringify(x.options)===JSON.stringify(options));
-const qty=(found?.quantity||0)+1;
-if(p.stock!==null&&qty>p.stock){alert("Only "+p.stock+" available.");return;}
-if(found)found.quantity++;
-else cart.push({index:i,quantity:1,options});
-updateCart();
-}
+const recentAddClicks = new Map();
+
+function addToCart(i,button){
+  const p = products[i];
+
+  if(!p || (p.stock !== null && p.stock <= 0)){
+    alert("This product is out of stock.");
+    return;
+  }
+
+  const options = getProductOptions(i);
+  if(options === null) return;
+
+  const key = i + "-" + JSON.stringify(options);
+  const now = Date.now();
+
+  if(recentAddClicks.has(key) && now - recentAddClicks.get(key) < 600){
+    return;
+  }
+
+  recentAddClicks.set(key,now);
+
+  const found = cart.find(
+    x => x.index === i &&
+    JSON.stringify(x.options) === JSON.stringify(options)
+  );
+
+  const qty = (found?.quantity || 0) + 1;
+
+  if(p.stock !== null && qty > p.stock){
+    alert("Only " + p.stock + " available.");
+    return;
+  }
+
+  if(found){
+    found.quantity++;
+  }else{
+    cart.push({index:i,quantity:1,options});
+  }
+
+  updateCart();
+
+  if(button){
+    button.disabled = true;
+    setTimeout(() => button.disabled = false,600);
+  }
+            }
 
 function buyNow(i){
 const n=cart.reduce((s,x)=>s+x.quantity,0);
