@@ -524,24 +524,40 @@ return`• ${p.name}${optionsForMessage(x.options)} x${x.quantity} = ₦${(p.pri
 }
 
 async function saveOrder(d,method,status,reference=""){
-if(!d?.name||!d.phone||!d.address)throw Error("Customer name, phone and address are required.");
-const record={
-customer_phone:d.phone,
-delivery_address:d.address,
-items:{
-customer:{name:d.name,phone:d.phone,email:d.email||""},
-products:orderItems()
-},
-total:getCartTotal(),
-payment_method:method,
-payment_status:status,
-order_status:"New",
-paystack_reference:reference||null
-};
-const{data,error}=await supabaseClient.from("orders").insert(record).select().single();
-if(error)throw error;
-return data;
-}
+async function saveOrder(d,method,status,reference=""){
+  if(!d?.name||!d.phone||!d.address){
+    throw Error("Customer name, phone and address are required.");
+  }
+
+  const orderId = crypto.randomUUID();
+
+  const record = {
+    id: orderId,
+    customer_phone: d.phone,
+    delivery_address: d.address,
+    items: {
+      customer: {
+        name: d.name,
+        phone: d.phone,
+        email: d.email || ""
+      },
+      products: orderItems()
+    },
+    total: getCartTotal(),
+    payment_method: method,
+    payment_status: status,
+    order_status: "New",
+    paystack_reference: reference || null
+  };
+
+  const { error } = await supabaseClient
+    .from("orders")
+    .insert(record);
+
+  if(error) throw error;
+
+  return { id: orderId };
+  }
 
 /* NEW: SHOW ORDER NUMBER AND COPY BUTTON */
 function showOrderReceipt(orderId,whatsappUrl){
