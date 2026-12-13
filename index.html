@@ -132,7 +132,13 @@ footer p{margin:7px}footer a{color:#ffd78a}
 
 <body>
 <header>
-<div class="logo">Erin Enterprises</div>
+<div style="display:flex;align-items:center;gap:10px">
+  <div style="position:relative;width:42px;height:42px;background:#fffaf3;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#5941a9;font-size:29px;font-weight:bold;border:2px solid #d6b66b">
+    E
+    <span style="position:absolute;width:9px;height:9px;background:#d6a52e;border-radius:50%;right:3px;top:3px"></span>
+  </div>
+  <div class="logo">Erin Enterprises</div>
+</div>
 <div class="header-actions">
 <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
 <button class="admin-link" onclick="openAdmin()">Admin</button>
