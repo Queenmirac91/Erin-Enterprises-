@@ -1106,5 +1106,12 @@ loadAdminReviews();
 updateCart();
 loadProducts();
 </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/Erin-Enterprises-/service-worker.js");
+  });
+}
+  </script>
 </body>
 </html>
