@@ -1,4 +1,5 @@
-const CACHE_NAME = "erin-enterprises-v1";
+
+const CACHE_NAME = "erin-enterprises-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -8,7 +9,18 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((names) =>
+      Promise.all(
+        names
+          .filter((name) =>
+            name.startsWith("erin-enterprises-") &&
+            name !== CACHE_NAME
+          )
+          .map((name) => caches.delete(name))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("fetch", (event) => {
@@ -23,18 +35,23 @@ self.addEventListener("fetch", (event) => {
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, copy);
-          });
+
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) =>
+              cache.put(event.request, copy)
+            )
+          );
         }
+
         return response;
       })
       .catch(async () => {
         const cached = await caches.match(event.request);
+
         if (cached) return cached;
 
         if (event.request.mode === "navigate") {
-          return caches.match("./");
+          return await caches.match("./") || Response.error();
         }
 
         return Response.error();
