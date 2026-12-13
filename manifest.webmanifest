@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Erin Enterprises",
+  "short_name": "Erin Store",
+  "description": "Shop quality products at affordable prices from Erin Enterprises.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ed",
+  "theme_color": "#39276f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
